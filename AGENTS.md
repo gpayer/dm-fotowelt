@@ -33,10 +33,14 @@ jeweiligen Version.
   256-Pixel-Eintrag. Die Bildnummer im ICO änderte sich zwischen 8.0.5 und
   8.2.1 von `[11]` auf `[8]`. Ermittle sie bei einem Austausch erneut mit
   `magick identify Resources/keyaccount/32.ico`.
-- Unter Xvfb war kurz ein Startfenster sichtbar. Für den Starttest zählt
-  das Hauptfenster nach dem Startbildschirm. 8.2.1 öffnete dieses Fenster
-  unter Wayland und XWayland. Die Testumgebung meldete dabei EGL- und
-  DRM-Warnungen.
+- Beim ersten Starttest wurde der Splashscreen als Hauptfenster gewertet.
+  Tatsächlich hing 8.2.1 beim Start. `strace` zeigte einen fehlgeschlagenen
+  Aufruf von `/bin/pidof AutoBookService`. Der absolute Pfad fehlt auf
+  NixOS. `package.nix` ersetzt die UTF-16LE-Zeichenfolge in `libCWCore`
+  durch den gleich langen Befehlsnamen `cewe-pidof`. Der Wrapper findet
+  darunter das `pidof` aus Nixpkgs. Wenn die Prüfung des Binärpatches bei
+  einem Update fehlschlägt, untersuche die Prozessaufrufe der neuen Version
+  mit `strace -f -e trace=execve`.
 
 ## Anwendung aktualisieren
 
@@ -67,8 +71,9 @@ jeweiligen Version.
    `flake.lock` pinnt Nixpkgs unabhängig davon.
 4. Führe `nix flake check` und `nix build --no-link` aus. Starte mit
    `nix run .` und einem frischen temporären Benutzerprofil. Prüfe das
-   Hauptfenster und die erwartete Versionsnummer unter Wayland sowie, wenn
-   verfügbar, über XWayland mit `QT_QPA_PLATFORM=xcb nix run .`. Installiere
+   Hauptfenster nach dem Splashscreen und wechsle zu `Meine Projekte`
+   oder öffne eine Produktkategorie. Wiederhole den Starttest unter
+   XWayland mit `QT_QPA_PLATFORM=xcb nix run .`, wenn verfügbar. Installiere
    `nix profile install --profile "$tmp/profile" .#dm-fotowelt` mit
    `tmp="$(mktemp -d)"` und prüfe Befehl, Desktop-Datei und Icon im
    temporären Profil. Erfasse fehlende Testumgebungen und Laufzeitfehler im

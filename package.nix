@@ -39,6 +39,8 @@
   libxtst,
   nspr,
   nss,
+  procps,
+  python3,
   udev,
   wayland,
   xdg-utils,
@@ -100,6 +102,7 @@ stdenv.mkDerivation (finalAttrs: {
     copyDesktopItems
     imagemagick
     makeWrapper
+    python3
   ];
 
   buildInputs = [
@@ -184,6 +187,22 @@ stdenv.mkDerivation (finalAttrs: {
     chmod +x "${appName}" 'CEWE Fotoschau' AutoBookService autoBookEventClassifier \
       ffmpeg ffprobe gpuprobe IconExtractor CWQtWebEngineProcess regedit
 
+    # CEWE uses an absolute path when checking for AutoBookService.
+    # An equally long command name preserves the compiled QString length.
+    python3 - <<'PY'
+    from pathlib import Path
+
+    library = Path("libCWCore.so.0")
+    original = "/bin/pidof".encode("utf-16-le")
+    replacement = "cewe-pidof".encode("utf-16-le")
+    contents = library.read_bytes()
+    if len(original) != len(replacement) or contents.count(original) != 1:
+        raise SystemExit("Recheck the AutoBookService pidof call in libCWCore")
+    library.write_bytes(contents.replace(original, replacement))
+    PY
+    mkdir -p bin
+    ln -s "${lib.getExe' procps "pidof"}" bin/cewe-pidof
+
     # These optional plugins require Qt modules absent from the vendor bundle.
     rm platforms/libqeglfs.so wayland-shell-integration/libwl-shell-plugin.so \
       webview/libqtwebview_webengine.so
@@ -194,7 +213,7 @@ stdenv.mkDerivation (finalAttrs: {
     popd >/dev/null
 
     makeWrapper "$appDir/${appName}" "$out/bin/dm-fotowelt" \
-      --prefix PATH : "${lib.makeBinPath [ xdg-utils ]}" \
+      --prefix PATH : "$appDir/bin:${lib.makeBinPath [ xdg-utils ]}" \
       --set-default XKB_CONFIG_ROOT "${xkeyboard-config}/share/X11/xkb"
 
     runHook postInstall
