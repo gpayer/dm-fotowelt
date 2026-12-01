@@ -65,7 +65,7 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "dm-fotowelt";
   inherit version;
 
-  # The vendor index selects these nine archives for Linux x86_64.
+  # Linux x86_64 and shared archives from the vendor index.
   srcs = [
     (dm "linuxexe64" "be6a8c60f2012fd104c49bf63b1117c6"
       "sha256-9AdBw/UIRQxTGUPjbxd+9yzqcCHciTUGrLZir5KUOPU="

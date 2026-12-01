@@ -1,31 +1,44 @@
-# dm Foto by CEWE für NixOS
+# dm Foto by CEWE for NixOS
 
-Die Flake paketiert die deutsche Bestellsoftware „dm Foto by CEWE“ 8.2.1
-für `x86_64-linux`.
-Nix lädt die zur Version gehörenden Programm- und Datenarchive direkt von CEWE
-und prüft deren SHA-256-Prüfsummen.
+[Deutsch](README.de.md)
 
-Aus diesem Verzeichnis starten:
+This flake packages the German edition of the dm Foto by CEWE photo ordering
+software for `x86_64-linux`. Nix downloads the program and data archives
+directly from CEWE and verifies their SHA-256 checksums.
+
+Run the application from this directory.
 
 ```sh
 nix run .
 ```
 
-Für einen Eintrag im Anwendungsmenü und den Befehl `dm-fotowelt` ins Benutzerprofil installieren:
+Install it in your user profile to add the application menu entry and the
+`dm-fotowelt` command.
 
 ```sh
 nix profile install .#dm-fotowelt
 ```
 
-Aus einer anderen NixOS-Flake lässt sich das Paket über
-`inputs.dm-fotobuch.packages.x86_64-linux.dm-fotowelt` in
-`environment.systemPackages` aufnehmen, wenn der Flake-Input `dm-fotobuch`
-auf dieses Verzeichnis zeigt.
+To install the application system-wide from another NixOS flake, point its
+`dm-fotobuch` input at this repository and add
+`inputs.dm-fotobuch.packages.x86_64-linux.dm-fotowelt` to
+`environment.systemPackages`.
 
-Die Software ist proprietär. Die Nutzungsbedingungen liegen im Paket unter
-`opt/dm-fotowelt/Resources/keyaccount/EULA.txt` und im
-[Linux-Installer von dm](https://dls.photoprintit.com/download/Data/1320-de_DE/hps/setup_dm_Foto_by_CEWE.tgz).
+The software is proprietary. The license terms are available in the package at
+`opt/dm-fotowelt/Resources/keyaccount/EULA.txt` and in the
+[dm Linux installer](https://dls.photoprintit.com/download/Data/1320-de_DE/hps/setup_dm_Foto_by_CEWE.tgz).
 
-Die installierte Programmversion wird über die Flake verwaltet. Für ein Update
-von dm-Fotowelt werden die Archivpfade und Prüfsummen in `package.nix`
-entsprechend dem neuen CEWE-Index aktualisiert.
+## Updating the package
+
+Run the updater with Python 3 and Nix available.
+
+```sh
+./update.py
+```
+
+The script checks the version published in the dm Linux installer. When that
+version is newer, it downloads and hashes the archives listed in CEWE's index
+and updates `version` and `srcs` in `package.nix`. Then run `nix flake check`
+and `nix build --no-link`, and launch the application with `nix run .` to verify
+the update. See the [packaging notes](AGENTS.md#anwendung-aktualisieren) if the
+build or launch fails.

@@ -44,6 +44,12 @@ jeweiligen Version.
 
 ## Anwendung aktualisieren
 
+Für reguläre Updates ermittelt `./update.py` die im dm-Linux-Installer
+veröffentlichte Version und aktualisiert bei einer neueren Version `version`
+und `srcs` in `package.nix`. Danach folgen die Prüfungen aus Schritt 4.
+Bei Änderungen am Installer oder Index und bei Build- oder Startfehlern
+helfen die folgenden Schritte.
+
 1. Ermittle den aktuellen dm-Linux-Installer. Entpacke `install.pl` in
    einem temporären Verzeichnis und lies daraus Version, Client, Konto
    und Indexpfad. Wenn das Programm bereits ein Update meldet, prüfe den
@@ -60,9 +66,9 @@ jeweiligen Version.
    awk -F ';' '{ sub(/\r$/, "", $4) } $4 == "l64" || $4 == "a" { print $1 }' index.txt
    ```
 
-3. Aktualisiere `version` und sämtliche `srcs` in `package.nix` sowie die
-   Versionsangabe in der README. Prüfe nach dem Entpacken `appName`, die
-   ausführbaren Hilfsprogramme, das Icon, die EULA und die Qt-Plugins.
+3. Aktualisiere `version` und sämtliche `srcs` in `package.nix`. Prüfe nach dem
+   Entpacken `appName`, die ausführbaren Hilfsprogramme, das Icon, die EULA und
+   die Qt-Plugins.
    Ordne fehlende ELF-Abhängigkeiten aus dem Build-Protokoll mit
    `readelf -d` den betroffenen Dateien zu und
    ergänze die passenden Nixpkgs-Laufzeitbibliotheken. Prüfe die drei
